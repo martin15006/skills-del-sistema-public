@@ -14,7 +14,7 @@ Es el mismo setup que uso todos los días, sin mis datos personales.
 |---|---|---|
 | `navegador-visible` | Prueba todo lo que tenga pantalla en una ventana real de Chrome que ves en tu escritorio, narrando cada paso y pidiendo confirmación antes de lo irreversible | [martin15006/navegador-visible](https://github.com/martin15006/navegador-visible) |
 | `pacto-skill` | Acordar por escrito qué se construye, construirlo en tandas y cerrarlo probando criterio por criterio que se cumplió | [martin15006/pacto-skill](https://github.com/martin15006/pacto-skill) |
-| `captura-ventana` | Manejar programas de escritorio de Windows (teclado, mouse, diálogos) y capturarlos en PNG | En este repo: [`skills/captura-ventana`](skills/captura-ventana) |
+| `captura-ventana` | Manejar programas de escritorio de Windows (clic por nombre, teclado, mouse, diálogos) y capturarlos en PNG | En este repo: [`skills/captura-ventana`](skills/captura-ventana) |
 
 ### Plugins de terceros (17, de 8 marketplaces)
 
@@ -149,9 +149,6 @@ agregá `leonxlnx/taste-skill` a `$marketplaces` y `taste-skill@taste-skill` a `
 
 - **PYA:** Windows Defender puede bloquear su `seeds.json` (patrones de detección con ejemplos de web
   shells). Es esperado: PYA sigue funcionando sin ese buscador. No hace falta crear excepciones.
-- **security-audit:** sus validadores todavía no funcionan en Windows
-  ([issue #53](https://github.com/cloudflare/security-audit-skill/issues/53)). La auditoría corre igual;
-  `revisar.ps1` avisa cuando lo arreglen.
 - **agent-browser:** con la ventana maximizada, `set viewport` responde un error aunque el tamaño se
   aplica ([issue #1981](https://github.com/vercel-labs/agent-browser/issues/1981)). `navegador-visible`
   ya lo esquiva.

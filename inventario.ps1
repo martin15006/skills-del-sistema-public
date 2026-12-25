@@ -55,6 +55,10 @@ $skillsDelRepo = @(
 $bugsVigilados = @(
     @{ Repo = 'vercel-labs/agent-browser'; Numero = 1981; Que = 'set viewport da EOF con la ventana maximizada';
        QueHacer = 'Actualizá agent-browser (npm install -g agent-browser@latest) cuando salga la versión con el arreglo' },
-    @{ Repo = 'cloudflare/security-audit-skill'; Numero = 53; Que = 'los validadores de security-audit no leen archivos en Windows';
-       QueHacer = 'Corré instalar.ps1 para bajar la versión arreglada y sacá la nota de Windows de security-audit de tu CLAUDE.md' }
+    @{ Repo = 'cloudflare/security-audit-skill'; Numero = 276; Que = 'la revisión de dependencias de security-audit puede mandar afuera datos privados';
+       QueHacer = 'Cuando estén cerrados #276, #277 y #278, corré instalar.ps1 y pedile a Claude que saque del CLAUDE.md la prohibición de scan-deps' },
+    @{ Repo = 'cloudflare/security-audit-skill'; Numero = 277; Que = 'la revisión de dependencias de security-audit puede mandar afuera claves de una URL';
+       QueHacer = 'Cuando estén cerrados #276, #277 y #278, corré instalar.ps1 y pedile a Claude que saque del CLAUDE.md la prohibición de scan-deps' },
+    @{ Repo = 'cloudflare/security-audit-skill'; Numero = 278; Que = 'la revisión de dependencias de security-audit puede mandar afuera nombres privados';
+       QueHacer = 'Cuando estén cerrados #276, #277 y #278, corré instalar.ps1 y pedile a Claude que saque del CLAUDE.md la prohibición de scan-deps' }
 )

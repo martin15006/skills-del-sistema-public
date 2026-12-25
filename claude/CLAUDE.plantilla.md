@@ -27,9 +27,10 @@ porque es un rediseño general de UI"*). Precedencia cuando hay empate:
 - **Seguridad del código propio:**
   - **Auditoría de seguridad o pentest de un repo entero**, o "¿hay vulnerabilidades reales?" →
     **`security-audit`** (Cloudflare): cada hallazgo lo intenta refutar otro agente, así que deja pocos
-    falsos positivos. Perfil `quick` salvo que se pida más. En Windows sus validadores
-    (`validate-*.cjs`) todavía no funcionan (issue cloudflare/security-audit-skill#53): no los
-    parchees, cerrá la corrida como `incomplete`, decí por qué y mostrá igual los hallazgos verificados.
+    falsos positivos. Una auditoría completa usa muchos agentes: antes de
+    empezar corré su `advise.cjs` (solo lee), decí cuántos agentes calcula y esperá el OK. No uses su
+    revisión de dependencias (`deps/scan-deps.cjs`): puede mandar afuera nombres privados o claves
+    (cloudflare/security-audit-skill#276, #277 y #278). Para eso, `npm audit` o `pya`.
     Guardá la salida en `Escritorio\Auditorias de seguridad\<carpeta del repo>\<AAAA-MM-DD> run-<N>`
     (no en su carpeta por defecto, que queda escondida) y al terminar decí la ruta exacta.
   - **Revisión rápida con puntaje (0-100), secretos, dependencias, malware y configs de agentes o MCP**

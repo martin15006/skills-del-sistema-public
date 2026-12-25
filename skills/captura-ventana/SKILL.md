@@ -1,6 +1,6 @@
 ---
 name: captura-ventana
-description: Manejar y capturar (PNG) ventanas de programas de escritorio de Windows que no son una página web, como VS Code, Word, Excel, el Bloc de notas, el Explorador, una terminal o cualquier otro, incluidas sus ventanas secundarias y diálogos. Puede listar las ventanas abiertas, traer una al frente, escribir texto, enviar atajos de teclado, hacer clic, doble clic, clic derecho, arrastrar y usar la rueda del mouse, y guardar la captura de la ventana o de la pantalla completa. Úsala cuando haga falta una imagen de evidencia de una app de escritorio ("captura de VS Code", "pantallazo de la ejecución", "pega la imagen de Word"), cuando haya que operar un programa de escritorio paso a paso, o cuando no haya otra herramienta para ver el escritorio. Para páginas web usa navegador-visible (agent-browser).
+description: Manejar y capturar (PNG) ventanas de programas de escritorio de Windows que no son una página web, como VS Code, Word, Excel, el Bloc de notas, el Explorador, una terminal o cualquier otro, incluidas sus ventanas secundarias y diálogos. Puede listar las ventanas abiertas, traer una al frente, escribir texto, enviar atajos de teclado, hacer clic en un botón o menú por su nombre (o por coordenadas), doble clic, clic derecho, arrastrar y usar la rueda del mouse, y guardar la captura de la ventana o de la pantalla completa. Úsala cuando haga falta una imagen de evidencia de una app de escritorio ("captura de VS Code", "pantallazo de la ejecución", "pega la imagen de Word"), cuando haya que operar un programa de escritorio paso a paso, o cuando no haya otra herramienta para ver el escritorio. Para páginas web usa navegador-visible (agent-browser).
 ---
 
 # Captura y manejo de ventanas del escritorio
@@ -35,6 +35,8 @@ Para texto con símbolos raros desde Bash, escribí un `.ps1` aparte y ejecutalo
    de 125 % o 150 %.
 
 `-Listar` muestra las ventanas visibles (incluidas secundarias y diálogos) sin tocar nada.
+`-Elementos` muestra los botones, menús y campos de la ventana elegida, con el centro de cada uno, sin
+traerla al frente. `-Filtro "texto"` busca entre todos, también los textos.
 `-PantallaCompleta -Salida x.png` sin elegir ventana captura la pantalla sin cambiar el foco.
 
 ## Pasos
@@ -44,10 +46,10 @@ Para texto con símbolos raros desde Bash, escribí un `.ps1` aparte y ejecutalo
 | `wait:<ms>` | Espera esos milisegundos |
 | `keys:<teclas>` | Atajos en formato SendKeys: `^` Ctrl, `+` Shift, `%` Alt, `{ENTER}`, `{ESC}`, `{TAB}`, `{DOWN}`, `{F5}`… Solo para atajos: para escribir, `text:` |
 | `text:<texto>` | Texto literal, letra por letra en Unicode: no depende del teclado (`^ ` ~ @ \`, tildes, emojis). Un salto de línea se envía como Enter |
-| `click:x,y` | Clic izquierdo |
-| `dclick:x,y` | Doble clic |
-| `rclick:x,y` | Clic derecho |
-| `move:x,y` | Solo mueve el puntero (menús o ayudas que aparecen al pasar el mouse) |
+| `click:<dónde>` | Clic izquierdo. `<dónde>` es el **nombre** del control (`click:Guardar`) o un punto `x,y` |
+| `dclick:<dónde>` | Doble clic |
+| `rclick:<dónde>` | Clic derecho |
+| `move:<dónde>` | Solo mueve el puntero (menús o ayudas que aparecen al pasar el mouse) |
 | `scroll:x,y,n` | Rueda del mouse sobre x,y: `n` > 0 sube, `n` < 0 baja (en "muescas") |
 | `drag:x1,y1,x2,y2` | Arrastra con el botón izquierdo |
 
@@ -56,6 +58,21 @@ ventana** (esquina superior izquierda = 0,0). Si el visor de imágenes te muestr
 reducida, convertí a los píxeles reales del PNG.
 
 ## Flujo para hacer clic en algo
+
+**Primero por nombre.** No depende del tamaño de la ventana ni de medir sobre una imagen:
+
+1. `-Titulo "…" -Elementos` y elegí el nombre de la lista.
+2. `-Titulo "…" -Salida "$env:TEMP\despues.png" -Pasos @("click:Archivo", "click:Guardar como", "wait:500")`,
+   y mirá la captura.
+
+- El nombre va **completo**; no importan mayúsculas, tildes, `&` ni los puntos suspensivos del final.
+- Si todavía no apareció, lo espera hasta 3 segundos: no hace falta un `wait:` antes.
+- **Frena sin hacer clic** si hay dos con ese nombre (te da las coordenadas de cada uno), si está
+  deshabilitado o si otro control lo tapa.
+- Un nombre no es un permiso: antes de "Guardar", "Eliminar" o "Enviar" vale lo de "Confirmá antes de lo
+  irreversible".
+
+**Por coordenadas**, si la ventana no da nombres (juegos, Tkinter, lienzos) o hay que tocar un punto:
 
 1. Capturá la ventana sin pasos: `-Titulo "…" -Salida "$env:TEMP\antes.png"`.
 2. Mirá el PNG con Read y anotá el centro del botón o campo.
@@ -88,6 +105,8 @@ reducida, convertí a los píxeles reales del PNG.
   buscador, otra pestaña), la segunda escribe ahí.
 - Al abrir un programa, mirá `-Listar`: Word y el Bloc de notas pueden **reabrir documentos del
   usuario**. No les mandes nada; probá en un archivo propio abierto por su ruta y apuntá con `-Hwnd`.
+- `-Elementos` puede mostrar cosas del usuario (nombres de archivos, pestañas abiertas): usalo solo en la
+  ventana del pedido, y con `-Filtro` si ya sabés qué buscás.
 - La captura muestra lo que hay en pantalla: si aparece información personal (documentos de
   identidad, correos, notificaciones), avisale al usuario antes de pegarla en un documento, y borrá
   las capturas de trabajo que no se usen.
@@ -115,9 +134,12 @@ $cap = "$HOME\.claude\skills\captura-ventana\scripts\capturar_ventana.ps1"
 # Capturar un diálogo concreto por su handle
 & $cap -Hwnd 0x80870 -Salida "$env:TEMP\dialogo.png"
 
-# Escribir en un campo y pulsar un botón
+# Ver qué botones y campos tiene una ventana
+& $cap -Titulo "Mi programa" -Elementos
+
+# Escribir en un campo y pulsar un botón, por su nombre o por coordenadas
 & $cap -Titulo "Mi programa" -Salida "$env:TEMP\despues.png" -Pasos @(
-    "click:210,76", "text:hola", "click:118,138", "wait:500")
+    "click:Nombre", "text:hola", "click:118,138", "wait:500")
 
 # Pantalla completa (todos los monitores) sin cambiar el foco
 & $cap -PantallaCompleta -Salida "$env:TEMP\pantalla.png"
@@ -172,8 +194,8 @@ code -r "C:\ruta\proyecto\programa.py"
 - `pruebas/probar_skill.ps1` comprueba todas las funciones en una ventana de prueba propia (no toca
   otros programas) y muestra OK/FALLA. Corrélo después de cambiar el script:
   `powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\skills\captura-ventana\pruebas\probar_skill.ps1"`.
-  Dura ~20 s y usa el teclado y el mouse: avisale al usuario antes. Último resultado: 14/14 OK
-  (30/10/2026, teclado Latinoamericano, dos monitores al 100 % y 125 %).
+  Dura ~40 s y usa el teclado y el mouse: avisale al usuario antes. Con `-Pantalla 2` abre sus ventanas en
+  la segunda pantalla. Último resultado: 33/33 OK (24/12/2026, en un monitor al 125 %).
 - `DOCUMENTACION.md` es la documentación completa para personas (parámetros, funcionamiento
   interno, límites, posibles mejoras). Actualizala si cambiás el script.
 - Mantené los `.ps1` en ASCII (sin tildes): PowerShell 5.1 lee mal los UTF-8 sin BOM.
@@ -193,7 +215,10 @@ code -r "C:\ruta\proyecto\programa.py"
   `-Listar`; los clásicos (Word) sí, como ventana aparte.
 - Algunos programas ignoran las teclas simuladas (pocos juegos o apps con protección); en ese caso
   probá con clics.
-- No lee la pantalla: siempre hay que mirar la captura para saber qué pasó.
+- Que un clic haya salido no dice qué pasó después: siempre hay que mirar la captura.
+- **Los programas hechos en Electron** (VS Code, Discord) pueden dar pocos nombres la primera vez que se los
+  lee: repetí `-Elementos`. El clic por nombre se probó en ventanas propias (WPF, WinForms y diálogos
+  clásicos); en programas reales, por ahora solo se comprobó que dan sus nombres.
 
 ## Si falla
 
@@ -204,5 +229,9 @@ code -r "C:\ruta\proyecto\programa.py"
 | `Windows no dejo traer la ventana al frente` | Pedile al usuario que haga clic en ella y repetí |
 | `La ventana elegida dejo de estar al frente…` | El foco pasó a otro programa u otra ventana del mismo (otro documento). Mirá `-Listar` y repetí cuando el usuario no esté usando el equipo |
 | `…hay otra ventana encima…` | Algo tapa ese punto (notificación, otra app). Esperá a que se vaya o movela y repetí |
+| `No hay ningun control visible que se llame…` | El nombre va completo: mirá los parecidos que sugiere, o `-Elementos` |
+| `Hay N controles que se llaman…` | Usá las coordenadas del que quieras (vienen en el mensaje) |
+| `…esta deshabilitado…` | Falta algo antes (un campo obligatorio, una selección). Mirá la captura |
+| `Esta ventana no muestra los nombres…` | Andá por coordenadas |
 | `…queda fuera de la ventana…` | Las coordenadas no son de esta ventana: volvé a capturarla y medí de nuevo |
 | La captura sale negra o de otra ventana | La ventana estaba minimizada o tapada: repetí con `-Maximizar` |
